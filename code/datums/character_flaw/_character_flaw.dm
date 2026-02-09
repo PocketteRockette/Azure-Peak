@@ -3,6 +3,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Alcoholic"=/datum/charflaw/addiction/alcoholic,
 	"Averse"=/datum/charflaw/averse,
 	"Devout Follower"=/datum/charflaw/addiction/godfearing,
+	"Dullard"=/datum/charflaw/dullard
 	"Colorblind"=/datum/charflaw/colorblind,
 	"Smoker"=/datum/charflaw/addiction/smoker,
 	"Junkie"=/datum/charflaw/addiction/junkie,
@@ -797,4 +798,17 @@ GLOBAL_LIST_INIT(averse_factions, list(
 		addtimer(CALLBACK(src, PROC_REF(check_for_candidates), user), 5 SECONDS)
 
 
+/datum/charflaw/dullard
+    name = "Dullard"
+    desc = "I can't read and have permanent brain damage!"
 
+/datum/charflaw/dullard/on_mob_creation(mob/user)
+    var/mob/living/carbon/human/recipient = user
+    addtimer(CALLBACK(src, PROC_REF(dullard_apply), recipient), 5 SECONDS)
+
+/datum/charflaw/dullard/proc/dullard_apply(mob/living/carbon/human/user)
+    if(user.advsetup)
+        addtimer(CALLBACK(src, PROC_REF(dullard_apply), user), 5 SECONDS)
+        return
+    user.adjust_skillrank(/datum/skill/misc/reading, -6, TRUE)
+    user.change_stat(STATKEY_INT, -20)
